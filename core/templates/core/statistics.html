@@ -1,0 +1,157 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h2 class="fw-bold">Statystyki Mai 📊</h2>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm rounded-pill">Powrót</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm border-0 h-100 px-2">
+            <div class="card-body text-center">
+                <h5 class="card-title fw-bold">🍼 Aktywność karmienia</h5>
+                <div style="height: 300px; position: relative;">
+                    <canvas id="feedingChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm border-0 h-100 px-2">
+            <div class="card-body text-center">
+                <h5 class="card-title fw-bold">💩 Rodzaje pieluch</h5>
+                <div style="height: 300px; position: relative;">
+                    <canvas id="diaperChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm border-0 h-100 px-2">
+            <div class="card-body text-center">
+                <h5 class="card-title fw-bold">😴 Czas snu (h)</h5>
+                <div style="height: 300px; position: relative;">
+                    <canvas id="sleepChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm border-0 h-100 px-2">
+            <div class="card-body text-center">
+                <h5 class="card-title fw-bold">⚖️ Rozwój wagi</h5>
+                <div style="height: 300px; position: relative;">
+                    <canvas id="weightChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    let charts = {};
+
+    function getChartColors() {
+        const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#0d6efd';
+        return {
+            accent: accentColor,
+            text: '#212529',
+            grid: 'rgba(0,0,0,0.05)'
+        };
+    }
+
+    function initCharts() {
+        const colors = getChartColors();
+        
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false, // KLUCZOWE: trzyma wykres wewnątrz diva 300px
+            plugins: { 
+                legend: { display: false } 
+            },
+            scales: {
+                y: { 
+                    beginAtZero: true, 
+                    ticks: { color: colors.text, stepSize: 1 }, 
+                    grid: { color: colors.grid } 
+                },
+                x: { 
+                    ticks: { color: colors.text, align: 'center' }, 
+                    grid: { display: false } 
+                }
+            }
+        };
+
+        charts.f = new Chart(document.getElementById('feedingChart'), {
+            type: 'line',
+            data: {
+                labels: {{ f_labels|safe }},
+                datasets: [{ 
+                    data: {{ f_values|safe }}, 
+                    borderColor: colors.accent, 
+                    backgroundColor: colors.accent + '22', 
+                    fill: true, 
+                    tension: 0.3 
+                }]
+            },
+            options: commonOptions
+        });
+
+        charts.d = new Chart(document.getElementById('diaperChart'), {
+            type: 'bar',
+            data: { 
+                labels: {{ d_labels|safe }}, 
+                datasets: [{ 
+                    data: {{ d_values|safe }}, 
+                    backgroundColor: [colors.accent, '#fd7e14', '#dc3545'],
+                    borderRadius: 4
+                }] 
+            },
+            options: commonOptions
+        });
+
+        charts.w = new Chart(document.getElementById('weightChart'), {
+            type: 'line',
+            data: { 
+                labels: {{ w_labels|safe }}, 
+                datasets: [{ 
+                    data: {{ w_values|safe }}, 
+                    borderColor: colors.accent, 
+                    borderWidth: 3,
+                    pointBackgroundColor: colors.accent
+                }] 
+            },
+            options: { 
+                ...commonOptions, 
+                scales: {
+                    ...commonOptions.scales,
+                    y: { ...commonOptions.scales.y, beginAtZero: false }
+                }
+            }
+        });
+
+        charts.s = new Chart(document.getElementById('sleepChart'), {
+            type: 'bar',
+            data: { 
+                labels: {{ s_labels|safe }}, 
+                datasets: [{ 
+                    data: {{ s_values|safe }}, 
+                    backgroundColor: colors.accent,
+                    borderRadius: 4
+                }] 
+            },
+            options: commonOptions
+        });
+    }
+
+    function updateChartsColor() {
+        Object.values(charts).forEach(chart => chart.destroy());
+        initCharts();
+    }
+
+    window.onload = initCharts;
+</script>
+{% endblock %}

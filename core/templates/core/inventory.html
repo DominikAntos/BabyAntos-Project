@@ -1,0 +1,60 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Magazyn Mai 📦</h2>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Powrót</a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <table class="table align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th>Produkt</th>
+                        <th>Ilość</th>
+                        <th>Zarządzaj zapasem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td class="fw-bold">{{ item.item_name }}</td>
+                        <td>
+                            <span class="badge {% if item.quantity <= 10 %}bg-danger{% else %}bg-success{% endif %}">
+                                {{ item.quantity }} szt.
+                            </span>
+                        </td>
+                        <td>
+                            <form action="{% url 'update_inventory' item.id %}" method="post" class="d-flex gap-2">
+                                {% csrf_token %}
+                                <input type="number" name="add_value" value="1" class="form-control form-control-sm" style="width: 70px;">
+                                <button type="submit" class="btn btn-sm btn-primary">+ Dodaj</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 text-center">
+            <h5 class="fw-bold">Podgląd</h5>
+            <canvas id="inventoryChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    new Chart(document.getElementById('inventoryChart'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ labels|safe }},
+            datasets: [{ data: {{ values|safe }}, backgroundColor: ['#0d6efd', '#ffc107', '#198754', '#6f42c1'] }]
+        },
+        options: { plugins: { legend: { position: 'bottom' } } }
+    });
+</script>
+{% endblock %}

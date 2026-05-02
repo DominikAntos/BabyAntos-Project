@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BabyAntos - Maja Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* DOMYŚLNY MOTYW: Różowy */
+        :root, [data-theme="pink"] {
+            --bg-body: #fff0f6; 
+            --text-main: #a61e4d; 
+            --nav-bg: #f06595; 
+            --accent: #f06595;
+            --lullaby-bg: linear-gradient(135deg, #f06595 0%, #ff92ae 100%);
+        }
+        
+        [data-theme="blue"] {
+            --bg-body: #e7f5ff; 
+            --text-main: #1864ab; 
+            --nav-bg: #4dabf7; 
+            --accent: #4dabf7;
+            --lullaby-bg: linear-gradient(135deg, #4dabf7 0%, #74c0fc 100%);
+        }
+
+        body { 
+            background-color: var(--bg-body) !important; 
+            color: var(--text-main) !important; 
+            transition: all 0.3s ease; 
+        }
+        
+        .navbar { 
+            background-color: var(--nav-bg) !important; 
+            transition: background-color 0.3s ease;
+        }
+        
+        .card { 
+            background-color: #ffffff !important; 
+            border: none !important; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important; 
+            transition: all 0.3s ease;
+            color: #212529 !important; /* Tekst wewnątrz białych kart zostaje ciemny dla czytelności */
+        }
+        
+        /* Dynamiczna odznaka (badge) */
+        .badge-theme { 
+            background-color: var(--accent) !important; 
+            color: white !important;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-primary { 
+            background-color: var(--accent) !important; 
+            border-color: var(--accent) !important; 
+            color: white !important;
+        }
+
+        .lullaby-card {
+            background: var(--lullaby-bg) !important;
+            color: white !important;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark mb-4 shadow-sm">
+        <div class="container d-flex justify-content-between">
+            <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">🍼 BabyAntos</a>
+            <div class="d-flex align-items-center gap-3">
+                <div class="btn-group">
+                    <button onclick="setTheme('pink')" class="btn btn-sm btn-danger">🎀</button>
+                    <button onclick="setTheme('blue')" class="btn btn-sm btn-primary">🐳</button>
+                </div>
+                {% if user.is_authenticated %}
+                <form action="{% url 'logout' %}" method="post" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-light">Wyloguj</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <script>
+        function setTheme(t) {
+            document.documentElement.setAttribute('data-theme', t);
+            localStorage.setItem('maja_theme', t);
+        }
+        const savedTheme = localStorage.getItem('maja_theme') || 'pink';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+</body>
+</html>

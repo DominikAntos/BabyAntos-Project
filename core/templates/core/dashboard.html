@@ -1,0 +1,126 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 text-center">
+        <div class="mb-3">
+            {% if baby.photo %}
+                <img src="{{ baby.photo.url }}" class="rounded-circle shadow border border-4 border-white" style="width: 150px; height: 150px; object-fit: cover;">
+            {% else %}
+                <div class="badge-theme d-inline-block rounded-circle text-white shadow-sm border border-4 border-white" style="width: 150px; height: 150px; line-height: 142px; font-size: 3.5rem;">
+                    👶
+                </div>
+            {% endif %}
+        </div>
+        <h2 class="fw-bold" style="color: var(--text-main);">Cześć Tata! 👋</h2>
+        <p class="fs-4">
+            Jestem <strong>{{ baby.name }}</strong> i mam już 
+            <span class="badge rounded-pill badge-theme px-3">{{ baby.age_in_days }} dni</span>.
+        </p>
+    </div>
+</div>
+
+<div class="row mb-4 text-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm p-3 mb-3 border-start border-info border-5">
+            <small class="text-uppercase fw-bold text-info">Ostatnie karmienie</small>
+            <h3 class="mb-0 fw-bold">{% if last_feeding %}{{ last_feeding.start_time|timesince }} temu{% else %}Brak danych{% endif %}</h3>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm p-3 mb-3 border-start border-warning border-5">
+            <small class="text-uppercase fw-bold text-warning">Ostatnia pielucha</small>
+            <h3 class="mb-0 fw-bold">{% if last_diaper %}{{ last_diaper.time|timesince }} temu{% else %}Brak danych{% endif %}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0 fw-bold" style="color: var(--text-main);">Szybkie Akcje</h4>
+    <div class="gap-1 d-flex">
+        <a href="{% url 'generate_lullaby' %}" class="btn btn-sm btn-outline-dark rounded-pill px-3">✨ Kołysanka</a>
+        <a href="{% url 'inventory_list' %}" class="btn btn-sm btn-outline-success rounded-pill px-3">📦 Magazyn</a>
+        <a href="{% url 'statistics' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">📈 Statystyki</a>
+    </div>
+</div>
+
+<div class="row g-3 text-center mb-5">
+    <div class="col-6 col-md-3">
+        <a href="{% url 'add_feeding' %}" class="text-decoration-none text-dark">
+            <div class="card p-4 shadow-sm h-100 border-0">
+                <div class="display-4 mb-2">🍼</div>
+                <h6 class="fw-bold">Karmienie</h6>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="{% url 'add_sleep' %}" class="text-decoration-none text-dark">
+            <div class="card p-4 shadow-sm h-100 border-0">
+                <div class="display-4 mb-2">😴</div>
+                <h6 class="fw-bold">Sen</h6>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="{% url 'add_diaper' %}" class="text-decoration-none text-dark">
+            <div class="card p-4 shadow-sm h-100 border-0">
+                <div class="display-4 mb-2">💩</div>
+                <h6 class="fw-bold">Pielucha</h6>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="{% url 'add_weight' %}" class="text-decoration-none text-dark">
+            <div class="card p-4 shadow-sm h-100 border-0">
+                <div class="display-4 mb-2">⚖️</div>
+                <h6 class="fw-bold">Waga</h6>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white border-0 pt-3"><h5 class="fw-bold mb-0">🍼 Ostatnie karmienia</h5></div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for f in recent_feedings %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
+                        <div><span class="fw-bold">{{ f.get_feeding_type_display }}</span><br><small class="text-muted">{{ f.start_time|date:"H:i — d.m" }}</small></div>
+                        {% if f.amount_ml %}<span class="badge badge-theme rounded-pill">{{ f.amount_ml }} ml</span>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white border-0 pt-3"><h5 class="fw-bold mb-0">💩 Ostatnie pieluchy</h5></div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for d in recent_diapers %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
+                        <div><span class="fw-bold">{{ d.get_status_display }}</span><br><small class="text-muted">{{ d.time|date:"H:i — d.m" }}</small></div>
+                        <span class="fs-4">{% if d.status == 'wet' %}💧{% elif d.status == 'dirty' %}💩{% else %}☢️{% endif %}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if low_stock %}
+<div class="alert alert-danger mt-2 shadow-sm border-0 d-flex align-items-center" role="alert">
+    <div class="fs-2 me-3">🛒</div>
+    <div>
+        <strong>Kończą się zapasy:</strong>
+        <ul class="mb-0 small">
+            {% for item in low_stock %}<li>{{ item.item_name }} (zostało: {{ item.quantity }})</li>{% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

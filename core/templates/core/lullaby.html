@@ -1,0 +1,31 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 text-center">
+        <h2 class="fw-bold mb-4">Czarodziej Kołysanek ✨</h2>
+        
+        <!-- Tutaj zmieniony background na zmienną CSS -->
+        <div class="card shadow-lg border-0 mb-4" style="background: var(--lullaby-bg); color: white; transition: background 0.3s ease;">
+            <div class="card-body p-5">
+                <form method="post" class="mb-4">
+                    {% csrf_token %}
+                    <label class="form-label fw-bold">O czym Maja ma dziś śnić?</label>
+                    <div class="input-group">
+                        <input type="text" name="keywords" class="form-control rounded-pill-start border-0" placeholder="np. miś, gwiazdki, las, chmurka...">
+                        <button type="submit" class="btn btn-light rounded-pill-end px-4 fw-bold">Wyczaruj</button>
+                    </div>
+                </form>
+
+                {% if ai_content %}
+                <hr class="bg-white" style="opacity: 0.5;">
+                <div class="mt-4 p-4 bg-white bg-opacity-20 rounded shadow-inner" style="white-space: pre-line; font-style: italic; font-size: 1.2rem; border: 1px solid rgba(255,255,255,0.3);">
+                    {{ ai_content }}
+                </div>
+                <button onclick="window.print()" class="btn btn-sm btn-outline-light mt-3">Drukuj kołysankę 🖨️</button>
+                {% endif %}
+            </div>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-link text-secondary text-decoration-none">← Powrót do panelu</a>
+    </div>
+</div>
+{% endblock %}
