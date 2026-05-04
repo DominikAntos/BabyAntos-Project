@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 from datetime import date
+from django.utils.safestring import mark_safe
 
 # --- 1. MODEL DZIECKA (Główny profil) ---
 
@@ -12,8 +13,6 @@ class Baby(models.Model):
     birth_date = models.DateField(null=True, blank=True) 
     photo = models.ImageField(upload_to='baby_photos/', null=True, blank=True)
 
-    # @property pozwala wywołać metodę tak, jakby była zwykłym polem (np. baby.age_in_days).
-    # To doskonały przykład dynamicznego obliczania danych zamiast ich zbędnego składowania.
     @property
     def age_in_days(self):
         if self.birth_date and self.birth_date <= date.today():
@@ -26,14 +25,12 @@ class Baby(models.Model):
 # --- 2. LOGOWANIE ZDARZEŃ (Karmienie, Pieluchy, Sen) ---
 
 class Feeding(models.Model):
-    # Wybory (Choices) ograniczają zestaw opcji, co zapobiega błędom w bazie danych.
     FEEDING_CHOICES = [
         ('left_breast', 'Lewa Pierś'),
         ('right_breast', 'Prawa Pierś'),
         ('breast_both', 'Obie Piersi'),
         ('bottle', 'Butelka'),
     ]
-    # ForeignKey: Jedno dziecko może mieć wiele wpisów o karmieniu (relacja jeden-do-wielu).
     baby = models.ForeignKey(Baby, on_delete=models.CASCADE, related_name='feedings')
     start_time = models.DateTimeField(auto_now_add=True)
     feeding_type = models.CharField(max_length=20, choices=FEEDING_CHOICES)
@@ -41,7 +38,6 @@ class Feeding(models.Model):
     notes = models.TextField(blank=True, null=True)
 
     def __str__(self):
-        # get_feeding_type_display() to magiczna metoda Django, która zwraca ludzką nazwę z FEEDING_CHOICES.
         return f"Karmienie {self.get_feeding_type_display()} - {self.start_time.strftime('%H:%M')}"
 
 class Diaper(models.Model):
@@ -62,11 +58,9 @@ class Sleep(models.Model):
     start_time = models.DateTimeField(verbose_name="Początek snu")
     end_time = models.DateTimeField(verbose_name="Koniec snu", null=True, blank=True)
 
-    # Metoda obliczająca czas trwania snu w godzinach.
     def duration(self):
         if self.end_time:
             diff = self.end_time - self.start_time
-            # total_seconds() / 3600 daje wynik w godzinach (np. 1.5h dla 90 minut).
             return diff.total_seconds() / 3600 
         return 0
 
@@ -75,7 +69,6 @@ class Sleep(models.Model):
 class Weight(models.Model):
     baby = models.ForeignKey(Baby, on_delete=models.CASCADE)
     date = models.DateField(auto_now_add=True)
-    # DecimalField jest lepsze dla wagi niż FloatField, bo unikamy błędów zaokrągleń binarnych.
     value = models.DecimalField(max_digits=5, decimal_places=2, verbose_name="Waga (kg)")
     
 class Inventory(models.Model):
@@ -87,6 +80,17 @@ class Inventory(models.Model):
     def is_low_stock(self):
         return self.quantity <= self.low_stock_threshold
 
+    # DYNAMICZNY ALERT DLA PANELU ADMINA
+    def status_magazynu(self):
+        if self.is_low_stock():
+            # Zmieniamy na dynamiczną nazwę przedmiotu i dodajemy kolor HTML
+            msg = f"⚠️ KUP {self.item_name.upper()}!"
+            return mark_safe(f'<b style="color: #d9534f;">{msg}</b>')
+        return mark_safe('<b style="color: #5cb85c;">W normie</b>')
+    
+    # Krótki opis kolumny w panelu admina
+    status_magazynu.short_description = "Status Magazynu"
+
     def __str__(self):
         return f"{self.item_name} (Stan: {self.quantity})"
 
@@ -94,8 +98,8 @@ class Inventory(models.Model):
     
 class Lullaby(models.Model):
     baby = models.ForeignKey(Baby, on_delete=models.CASCADE)
-    keywords = models.CharField(max_length=200) # Słowa klucze podane AI
-    content = models.TextField() # Treść kołysanki wygenerowana przez AI
+    keywords = models.CharField(max_length=200) 
+    content = models.TextField() 
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
